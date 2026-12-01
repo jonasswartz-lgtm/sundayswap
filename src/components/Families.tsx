@@ -7,10 +7,13 @@ interface Props {
   meFamilyId: string
   inviteCode?: string
   onSaveMembers: (members: Member[]) => Promise<void>
+  /** Leave the household this login joined (shared mode only). */
+  onLeave?: () => void
 }
 
-export function Families({ families, meFamilyId, inviteCode, onSaveMembers }: Props) {
+export function Families({ families, meFamilyId, inviteCode, onSaveMembers, onLeave }: Props) {
   const [editing, setEditing] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   // Your family first.
   const ordered = [...families].sort((a, b) => Number(b.id === meFamilyId) - Number(a.id === meFamilyId))
 
@@ -41,7 +44,18 @@ export function Families({ families, meFamilyId, inviteCode, onSaveMembers }: Pr
                     </div>
                   )) : <p className="desc">No one added yet.</p>}
                 </div>
-                {f.id === meFamilyId && <div className="row start"><button className="btn ghost small" onClick={() => setEditing(true)}>Edit my family</button></div>}
+                {f.id === meFamilyId && <div className="row start"><button className="btn ghost small" onClick={() => setEditing(true)}>Edit my household</button></div>}
+                {f.id === meFamilyId && onLeave && (leaving ? (
+                  <div className="leave">
+                    <p className="desc">Leave {f.name}? Use this if you joined the wrong household. You'll pick or create yours next. Nothing else changes.</p>
+                    <div className="row start">
+                      <button className="btn danger small" onClick={onLeave}>Leave {f.name}</button>
+                      <button className="btn ghost small" onClick={() => setLeaving(false)}>Stay</button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="desc"><button className="linkish" onClick={() => setLeaving(true)}>Not your household?</button></p>
+                ))}
               </>
             )}
           </article>

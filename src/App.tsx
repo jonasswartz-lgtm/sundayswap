@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Board } from './components/Board'
+import { Admin } from './components/Admin'
 import { Families } from './components/Families'
 import { HowItWorks } from './components/HowItWorks'
 import { Onboarding } from './components/Onboarding'
@@ -15,7 +16,7 @@ import { useLocalData } from './store'
 import { supabase } from './supabase'
 import type { Session } from '@supabase/supabase-js'
 
-type Tab = 'board' | 'post' | 'pickup' | 'families' | 'how'
+type Tab = 'board' | 'post' | 'pickup' | 'families' | 'how' | 'admin'
 // Everyday order: see meals, add yours, plan pickups. Family setup happens in onboarding first.
 const TABS: [Tab, string][] = [
   ['board', 'This Sunday'],
@@ -70,7 +71,7 @@ function Header({ api, sub, tab, setTab }: { api?: DataApi; sub: string; tab?: T
         </div>
         {tab && setTab && (
           <nav role="tablist">
-            {TABS.map(([id, label]) => (
+            {[...TABS, ...(api?.isAdmin ? [['admin', 'Admin'] as [Tab, string]] : [])].map(([id, label]) => (
               <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
             ))}
           </nav>
@@ -143,8 +144,10 @@ function Main({ api }: { api: DataApi }) {
               onSave={(d: MealDraft) => act(() => api.saveMeal(sunday, d), 'Posted to the rail', 'board')}
               onDelete={() => act(() => api.deleteMeal(sunday), 'Meal taken down', 'board')} />
           )}
+          {!onboarding && tab === 'admin' && api.isAdmin && <Admin onChanged={() => void api.reload?.()} />}
           {!onboarding && tab === 'families' && (
             <Families families={state.families} meFamilyId={state.meFamilyId} inviteCode={api.inviteCode}
+              onLeave={api.leaveFamily ? () => act(() => api.leaveFamily!(), 'You left that household') : undefined}
               onSaveMembers={async (m) => { await api.saveMembers(m); setToast('Family saved') }} />
           )}
         </div>

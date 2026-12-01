@@ -44,6 +44,7 @@ export function useRemoteData(userId: string, sunday: string): RemoteStatus & { 
         sb.from('members').select('id,family_id,name,diet,restrictions').order('created_at').then(must) as Promise<Row['members']>,
         sb.from('meals').select('id,cook_family_id,sunday,title,notes,tags,shares,pickup_time').eq('sunday', sunday).order('pickup_time').then(must) as Promise<Row['meals']>,
       ])
+      const isAdmin = !!must(await sb.rpc('is_admin').then((r) => (r.error ? { data: false, error: null } : r)))
       const claims = meals.length
         ? (must(await sb.from('claims').select('meal_id,family_id,shares').in('meal_id', meals.map((m) => m.id))) as Row['claims'])
         : []
@@ -68,7 +69,7 @@ export function useRemoteData(userId: string, sunday: string): RemoteStatus & { 
           claims: Object.fromEntries(claims.filter((c) => c.meal_id === m.id).map((c) => [c.family_id, c.shares])),
         })),
       }
-      setStatus({ kind: 'ready', api: makeApi(state, circle.name, circle.invite_code) })
+      setStatus({ kind: 'ready', api: makeApi(state, circle.name, circle.invite_code, isAdmin) })
     } catch (e) {
       setStatus({ kind: 'error', message: errorText(e) })
     }
@@ -82,11 +83,14 @@ export function useRemoteData(userId: string, sunday: string): RemoteStatus & { 
     await load()
   }
 
-  function makeApi(state: AppState, circleName: string, inviteCode: string): DataApi {
+  function makeApi(state: AppState, circleName: string, inviteCode: string, isAdmin: boolean): DataApi {
     const fam = () => ctx.current!.familyId
     return {
       mode: 'shared',
       state,
+      isAdmin,
+      reload: () => load(),
+      leaveFamily: () => run(sb.rpc('leave_family')),
       circleName,
       inviteCode,
       claim: (mealId) => run(sb.from('claims').insert({ meal_id: mealId, family_id: fam() })),

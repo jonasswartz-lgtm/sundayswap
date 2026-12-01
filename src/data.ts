@@ -18,4 +18,10 @@ export interface DataApi {
   circleName?: string
   inviteCode?: string
   signOut?: () => Promise<void>
+  /** Shared only: leave the family this login joined (e.g. by mistake). */
+  leaveFamily?: () => Promise<void>
+  /** Shared only: true for app admins (checked again on the server). */
+  isAdmin?: boolean
+  /** Shared only: fetch fresh data. */
+  reload?: () => Promise<void>
 }

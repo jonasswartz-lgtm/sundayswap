@@ -129,3 +129,13 @@ input, textarea, select { font: 16px "Nunito Sans", sans-serif; padding: 10px 12
 .bigcode { font: 800 clamp(30px, 8vw, 42px)/1 Rubik, sans-serif; letter-spacing: .14em; color: var(--ink); }
 .empty p { margin: 0 0 12px; }
 @media (max-width: 600px) { .plabel { display: none; } }
+.btn.danger { background: var(--color-3); color: var(--color-1); }
+.ok { color: var(--good); background: var(--good-bg); padding: 8px 12px; border-radius: 10px; margin: 0; font-weight: 700; }
+.admin { display: grid; gap: 14px; }
+.admin h3 { font: 700 20px Rubik, sans-serif; margin: 10px 0 0; }
+.admin table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.admin th { text-align: left; font-size: 13px; color: var(--soft); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.admin td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: anywhere; }
+.admin td select { padding: 6px 8px; }
+.leave { display: grid; gap: 6px; }
+@media (max-width: 600px) { .stack thead { display: none; } .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--line); } .stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 0; } .stack td::before { content: attr(data-l); color: var(--soft); font-size: 13px; } }
