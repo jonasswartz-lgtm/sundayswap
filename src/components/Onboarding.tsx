@@ -1,3 +1,4 @@
+import { HouseholdInvites } from './HouseholdInvites'
 import { useState } from 'react'
 import { APP_NAME } from '../config'
 import type { Family, Member } from '../types'
@@ -8,6 +9,8 @@ interface Props {
   family: Family
   circleName?: string
   inviteCode?: string
+  /** Shared only: show the add-someone-to-my-household box. */
+  canInvite?: boolean
   onSaveMembers: (members: Member[]) => Promise<void>
   onDone: () => void
 }
@@ -15,7 +18,7 @@ interface Props {
 const TITLES = ["Who's eating at your house?", 'Invite your neighbors', 'How Sunday works']
 
 /** First sign-in: household, invite, then the weekly loop. */
-export function Onboarding({ family, circleName, inviteCode, onSaveMembers, onDone }: Props) {
+export function Onboarding({ family, circleName, inviteCode, canInvite, onSaveMembers, onDone }: Props) {
   const [step, setStep] = useState(family.members.length ? 1 : 0)
   const [copied, setCopied] = useState(false)
 
@@ -60,6 +63,12 @@ export function Onboarding({ family, circleName, inviteCode, onSaveMembers, onDo
             <button className="btn ghost small" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
           </div>
           <p className="desc">Example text: "Join our Sunday meal swap at ladle-one.vercel.app. Our code is {inviteCode}."</p>
+          {canInvite && (
+            <>
+              <p className="desc"><b>The code is for other families.</b> Someone who lives with you? Add their email instead, so they join your household.</p>
+              <HouseholdInvites familyName={family.name} />
+            </>
+          )}
           <div className="row start">
             <button className="btn" onClick={() => setStep(2)}>Continue</button>
             <button className="btn ghost" onClick={() => setStep(0)}>Back</button>

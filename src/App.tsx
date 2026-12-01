@@ -123,7 +123,7 @@ function Main({ api }: { api: DataApi }) {
       <main className="pad">
         <div className="wrap">
           {onboarding && me && (
-            <Onboarding family={me} circleName={api.circleName} inviteCode={api.inviteCode}
+            <Onboarding family={me} circleName={api.circleName} inviteCode={api.inviteCode} canInvite={api.mode === 'shared'}
               onSaveMembers={(m) => api.saveMembers(m)} onDone={finishOnboarding} />
           )}
           {!onboarding && tab === 'how' && (
@@ -146,7 +146,7 @@ function Main({ api }: { api: DataApi }) {
           )}
           {!onboarding && tab === 'admin' && api.isAdmin && <Admin onChanged={() => void api.reload?.()} />}
           {!onboarding && tab === 'families' && (
-            <Families families={state.families} meFamilyId={state.meFamilyId} inviteCode={api.inviteCode}
+            <Families families={state.families} meFamilyId={state.meFamilyId} inviteCode={api.inviteCode} canInvite={api.mode === 'shared'}
               onLeave={api.leaveFamily ? () => act(() => api.leaveFamily!(), 'You left that household') : undefined}
               onSaveMembers={async (m) => { await api.saveMembers(m); setToast('Family saved') }} />
           )}

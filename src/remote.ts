@@ -34,6 +34,9 @@ export function useRemoteData(userId: string, sunday: string): RemoteStatus & { 
     try {
       const login = must(await sb.from('family_logins').select('family_id').eq('user_id', userId).maybeSingle()) as { family_id: string } | null
       if (!login) {
+        // Someone may have invited this email into their household.
+        const joined = await sb.rpc('accept_household_invite')
+        if (!joined.error && joined.data) return load()
         ctx.current = null
         setStatus({ kind: 'needs-setup' })
         return

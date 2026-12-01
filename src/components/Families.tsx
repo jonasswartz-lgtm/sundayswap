@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DIET_LABELS, RESTRICTION_LABELS, type Family, type Member } from '../types'
 import { MemberEditor } from './MemberEditor'
+import { HouseholdInvites } from './HouseholdInvites'
 
 interface Props {
   families: Family[]
@@ -9,9 +10,11 @@ interface Props {
   onSaveMembers: (members: Member[]) => Promise<void>
   /** Leave the household this login joined (shared mode only). */
   onLeave?: () => void
+  /** Shared only: show the invite-by-email box on your household. */
+  canInvite?: boolean
 }
 
-export function Families({ families, meFamilyId, inviteCode, onSaveMembers, onLeave }: Props) {
+export function Families({ families, meFamilyId, inviteCode, onSaveMembers, onLeave, canInvite }: Props) {
   const [editing, setEditing] = useState(false)
   const [leaving, setLeaving] = useState(false)
   // Your family first.
@@ -45,6 +48,7 @@ export function Families({ families, meFamilyId, inviteCode, onSaveMembers, onLe
                   )) : <p className="desc">No one added yet.</p>}
                 </div>
                 {f.id === meFamilyId && <div className="row start"><button className="btn ghost small" onClick={() => setEditing(true)}>Edit my household</button></div>}
+                {f.id === meFamilyId && canInvite && <HouseholdInvites familyName={f.name} />}
                 {f.id === meFamilyId && onLeave && (leaving ? (
                   <div className="leave">
                     <p className="desc">Leave {f.name}? Use this if you joined the wrong household. You'll pick or create yours next. Nothing else changes.</p>
