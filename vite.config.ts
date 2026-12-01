@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Sunday Swap',
-        short_name: 'Sunday Swap',
+        name: 'Ladle One',
+        short_name: 'Ladle One',
         description: 'Cook once, share with your neighbors, eat well all week.',
         theme_color: '#1F4D3A',
         background_color: '#F4ECE0',

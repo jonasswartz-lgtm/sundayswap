@@ -18,6 +18,7 @@ export const MEAL_TAGS = [
 export type MealTag = (typeof MEAL_TAGS)[number]
 
 export interface Member {
+  id?: string
   name: string
   diet: Diet
 }

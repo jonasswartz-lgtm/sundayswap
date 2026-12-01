@@ -29,7 +29,7 @@ body { background: var(--bg); color: var(--ink); font: 16px/1.5 "Nunito Sans", s
 .wrap { max-width: 1180px; margin: 0 auto; }
 header { background: var(--header); color: var(--header-ink); padding-top: calc(env(safe-area-inset-top, 0px) + 22px); }
 .top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
-h1 { font: 800 clamp(32px, 5vw, 48px)/1.05 Rubik, sans-serif; letter-spacing: -.02em; margin: 0; }
+h1 { font: 700 clamp(32px, 5vw, 46px)/1.05 "Source Serif 4", Georgia, serif; letter-spacing: -.02em; margin: 0; }
 .sub { margin: 6px 0 0; font-size: 17px; opacity: .92; }
 .who { display: flex; gap: 8px; align-items: center; font-weight: 600; }
 .who select { font: 600 16px "Nunito Sans", sans-serif; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--color-1); background: var(--color-1); color: var(--color-5); }
@@ -84,3 +84,21 @@ input, textarea, select { font: 16px "Nunito Sans", sans-serif; padding: 10px 12
 .note { font-size: 14px; color: var(--soft); margin-top: 28px; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 700; }
 @media (max-width: 600px) { .two { grid-template-columns: 1fr; } .slot .t { font-size: 22px; } }
+.brand { display: flex; align-items: center; gap: 14px; font-family: "Source Serif 4", Georgia, serif; font-weight: 700; letter-spacing: -.01em; }
+.brand img { width: clamp(40px, 6vw, 56px); height: auto; border-radius: 22%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--header-ink) 25%, transparent); }
+.brand em { font-style: normal; color: var(--color-2); }
+.btn.onheader { background: var(--color-1); color: var(--color-5); }
+.gate { max-width: 560px; display: grid; gap: 14px; }
+.gate form { max-width: none; }
+.error { color: var(--warn); background: var(--warn-bg); padding: 8px 12px; border-radius: 10px; margin: 0; font-weight: 700; }
+.linkish { background: none; border: 0; padding: 0; color: var(--btn); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { flex: none; font: 700 15px Rubik, sans-serif; padding: 10px 14px; border-radius: 99px; border: 2px solid var(--btn); background: transparent; color: var(--btn); cursor: pointer; min-height: 44px; }
+.seg button[aria-selected=true] { background: var(--btn); color: var(--btn-ink); }
+.choices { display: grid; gap: 8px; }
+.choices label { display: flex; gap: 10px; align-items: center; font-weight: 600; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); }
+.code { font: 800 18px Rubik, sans-serif; letter-spacing: .08em; color: var(--ink); }
+.editor { display: grid; gap: 8px; }
+.erow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+.erow input, .erow select { padding: 8px 10px; }
+.top:only-child { padding-bottom: 22px; }

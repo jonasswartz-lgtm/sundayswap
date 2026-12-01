@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { nextSunday } from './dates'
+import { sharesTaken } from './diet'
+import type { DataApi } from './data'
 import type { AppState } from './types'
 
-/**
- * Local-only store for the prototype. The shape matches the Supabase schema in
- * supabase/schema.sql so this hook can later be backed by the shared database.
- */
+/** Local demo data, kept in this browser only. */
 const KEY = 'sunday-swap:v1'
 
 export function seedState(): AppState {
@@ -38,7 +37,7 @@ function load(): AppState {
   return seedState()
 }
 
-export function useAppState() {
+export function useLocalData(): DataApi {
   const [state, setState] = useState<AppState>(load)
   useEffect(() => {
     try {
@@ -48,6 +47,40 @@ export function useAppState() {
     }
   }, [state])
   const update = useCallback((fn: (s: AppState) => AppState) => setState((s) => fn(structuredClone(s))), [])
-  const reset = useCallback(() => setState(seedState()), [])
-  return { state, update, reset }
+
+  return {
+    mode: 'demo',
+    state,
+    claim: async (id) => {
+      const m = state.meals.find((x) => x.id === id)
+      if (!m || sharesTaken(m) >= m.shares) throw new Error('All shares of this meal are claimed')
+      update((s) => {
+        s.meals.find((x) => x.id === id)!.claims[s.meFamilyId] = 1
+        return s
+      })
+    },
+    release: async (id) =>
+      update((s) => {
+        const m = s.meals.find((x) => x.id === id)
+        if (m) delete m.claims[s.meFamilyId]
+        return s
+      }),
+    saveMeal: async (sunday, d) =>
+      update((s) => {
+        const m = s.meals.find((x) => x.sunday === sunday && x.cookFamilyId === s.meFamilyId)
+        if (m) Object.assign(m, d)
+        else s.meals.push({ id: crypto.randomUUID(), cookFamilyId: s.meFamilyId, sunday, claims: { [s.meFamilyId]: 1 }, ...d })
+        return s
+      }),
+    deleteMeal: async (sunday) =>
+      update((s) => ({ ...s, meals: s.meals.filter((x) => !(x.sunday === sunday && x.cookFamilyId === s.meFamilyId)) })),
+    saveMembers: async (members) =>
+      update((s) => {
+        const f = s.families.find((x) => x.id === s.meFamilyId)
+        if (f) f.members = members
+        return s
+      }),
+    switchFamily: (id) => update((s) => ({ ...s, meFamilyId: id })),
+    reset: () => setState(seedState()),
+  }
 }
