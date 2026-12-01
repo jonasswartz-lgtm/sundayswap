@@ -1,6 +1,6 @@
-import { membersWhoCantEat, sharesTaken } from '../diet'
+import { fitText, sharesTaken } from '../diet'
 import { formatTime } from '../dates'
-import { DIET_LABELS, type AppState, type Meal } from '../types'
+import type { AppState, Meal } from '../types'
 
 interface Props {
   state: AppState
@@ -32,12 +32,11 @@ export function Board({ state, meals, onClaim, onRelease, onPost }: Props) {
       </p>
       <div className="rail">
         {meals.map((m) => {
-          const cant = membersWhoCantEat(m, me)
+          const fit = fitText(m, me)
           const taken = sharesTaken(m)
           const isCook = m.cookFamilyId === me.id
           const has = (m.claims[me.id] ?? 0) > 0
           const full = taken >= m.shares
-          const diets = [...new Set(cant.map((c) => DIET_LABELS[c.diet].toLowerCase()))]
           return (
             <article className="ticket" key={m.id}>
               <div className="cook">Cooked by {famName(m.cookFamilyId)}</div>
@@ -48,11 +47,7 @@ export function Board({ state, meals, onClaim, onRelease, onPost }: Props) {
                   <span key={t} className={`tag${t === 'contains meat' ? ' meat' : ''}`}>{t}</span>
                 ))}
               </div>
-              <div className={`fit${cant.length ? ' part' : ''}`}>
-                {cant.length
-                  ? `Not for ${cant.map((c) => c.name).join(', ')} (${diets.join(', ')})`
-                  : 'Works for everyone in your house'}
-              </div>
+              <div className={`fit${fit.ok ? '' : ' part'}`}>{fit.text}</div>
               <div className="dots" aria-label={`${taken} of ${m.shares} family shares claimed`}>
                 {Array.from({ length: m.shares }, (_, i) => (
                   <span key={i} className={`dot${i < taken ? ' on' : ''}`} />

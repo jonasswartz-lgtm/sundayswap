@@ -102,3 +102,11 @@ input, textarea, select { font: 16px "Nunito Sans", sans-serif; padding: 10px 12
 .erow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
 .erow input, .erow select { padding: 8px 10px; }
 .top:only-child { padding-bottom: 22px; }
+.hint { font-weight: 400; color: var(--soft); }
+.person { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { flex: none; font: 600 13px "Nunito Sans", sans-serif; padding: 5px 10px; min-height: 32px; border-radius: 99px; border: 1.5px solid var(--line); background: transparent; color: var(--soft); cursor: pointer; }
+.chip[aria-pressed=true] { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+.needs { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.tag.allergy { background: var(--warn-bg); color: var(--warn); }
+.member { align-items: flex-start; }

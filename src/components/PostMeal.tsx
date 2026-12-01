@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { PICKUP_TIMES, formatSunday, formatTime } from '../dates'
-import { MEAL_TAGS, type Meal, type MealTag } from '../types'
+import { BASE_TAGS, EXTRA_TAGS, RESTRICTIONS, type BaseTag, type Meal, type MealTag } from '../types'
 
 export type MealDraft = Pick<Meal, 'title' | 'notes' | 'tags' | 'shares' | 'pickupTime'>
 
@@ -15,7 +15,10 @@ interface Props {
 export function PostMeal({ sunday, existing, familyCount, onSave, onDelete }: Props) {
   const [title, setTitle] = useState(existing?.title ?? '')
   const [notes, setNotes] = useState(existing?.notes ?? '')
-  const [tags, setTags] = useState<MealTag[]>(existing?.tags ?? [])
+  const [base, setBase] = useState<BaseTag>(
+    (existing?.tags.find((t) => (BASE_TAGS as readonly string[]).includes(t)) as BaseTag | undefined) ?? 'contains meat',
+  )
+  const [tags, setTags] = useState<MealTag[]>(existing?.tags.filter((t) => !(BASE_TAGS as readonly string[]).includes(t)) ?? [])
   const [shares, setShares] = useState(existing?.shares ?? familyCount)
   const [pickupTime, setPickupTime] = useState(existing?.pickupTime ?? '17:00')
 
@@ -25,7 +28,7 @@ export function PostMeal({ sunday, existing, familyCount, onSave, onDelete }: Pr
     onSave({
       title: title.trim(),
       notes: notes.trim(),
-      tags: tags.length ? tags : ['contains meat'],
+      tags: [base, ...tags],
       shares: Math.max(1, Math.min(12, shares || 1)),
       pickupTime,
     })
@@ -43,9 +46,31 @@ export function PostMeal({ sunday, existing, familyCount, onSave, onDelete }: Pr
           <textarea id="notes" rows={3} maxLength={240} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Sides, spice level, allergens" />
         </label>
         <fieldset>
-          <legend>Diet tags</legend>
+          <legend>Who can eat it?</legend>
           <div className="checks">
-            {MEAL_TAGS.map((t) => (
+            {BASE_TAGS.map((t) => (
+              <label key={t}>
+                <input type="radio" name="base" checked={base === t} onChange={() => setBase(t)} />
+                {t}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Free from <span className="hint">(tick everything that's true)</span></legend>
+          <div className="checks">
+            {RESTRICTIONS.map((t) => (
+              <label key={t}>
+                <input type="checkbox" checked={tags.includes(t)} onChange={() => toggle(t)} />
+                {t}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Also</legend>
+          <div className="checks">
+            {EXTRA_TAGS.map((t) => (
               <label key={t}>
                 <input type="checkbox" checked={tags.includes(t)} onChange={() => toggle(t)} />
                 {t}

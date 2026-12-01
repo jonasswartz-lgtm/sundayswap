@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DataApi } from './data'
 import { errorText, supabase } from './supabase'
-import type { AppState, Diet, Meal, MealTag } from './types'
+import type { AppState, Diet, Meal, MealTag, Restriction } from './types'
 
 interface Row {
   family: { id: string; name: string; circle_id: string }[]
-  members: { id: string; family_id: string; name: string; diet: Diet }[]
+  members: { id: string; family_id: string; name: string; diet: Diet; restrictions: Restriction[] }[]
   meals: {
     id: string; cook_family_id: string; sunday: string; title: string; notes: string
     tags: MealTag[]; shares: number; pickup_time: string
@@ -41,7 +41,7 @@ export function useRemoteData(userId: string, sunday: string): RemoteStatus & { 
       const [circle, families, members, meals] = await Promise.all([
         sb.from('circles').select('id,name,invite_code').maybeSingle().then(must) as Promise<{ id: string; name: string; invite_code: string } | null>,
         sb.from('families').select('id,name,circle_id').order('created_at').then(must) as Promise<Row['family']>,
-        sb.from('members').select('id,family_id,name,diet').order('created_at').then(must) as Promise<Row['members']>,
+        sb.from('members').select('id,family_id,name,diet,restrictions').order('created_at').then(must) as Promise<Row['members']>,
         sb.from('meals').select('id,cook_family_id,sunday,title,notes,tags,shares,pickup_time').eq('sunday', sunday).order('pickup_time').then(must) as Promise<Row['meals']>,
       ])
       const claims = meals.length
@@ -54,7 +54,7 @@ export function useRemoteData(userId: string, sunday: string): RemoteStatus & { 
         families: families.map((f) => ({
           id: f.id,
           name: f.name,
-          members: members.filter((m) => m.family_id === f.id).map((m) => ({ id: m.id, name: m.name, diet: m.diet })),
+          members: members.filter((m) => m.family_id === f.id).map((m) => ({ id: m.id, name: m.name, diet: m.diet, restrictions: m.restrictions ?? [] })),
         })),
         meals: meals.map((m): Meal => ({
           id: m.id,
@@ -116,7 +116,7 @@ export function useRemoteData(userId: string, sunday: string): RemoteStatus & { 
           const { error } = await sb.from('members').delete().in('id', gone)
           if (error) throw new Error(errorText(error))
         }
-        const rows = list.map((m) => ({ ...(m.id ? { id: m.id } : {}), family_id: fam(), name: m.name, diet: m.diet }))
+        const rows = list.map((m) => ({ ...(m.id ? { id: m.id } : {}), family_id: fam(), name: m.name, diet: m.diet, restrictions: m.restrictions }))
         const existing = rows.filter((r) => 'id' in r)
         const fresh = rows.filter((r) => !('id' in r))
         if (existing.length) {
