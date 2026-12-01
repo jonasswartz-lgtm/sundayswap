@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { errorText, supabase } from '../supabase'
+import { HowItWorks } from './HowItWorks'
 
 interface Fam { id: string; name: string; circle_name: string }
 
@@ -101,6 +102,8 @@ export function Setup({ onDone, onSignOut }: { onDone: () => void; onSignOut: ()
           </div>
         </form>
       )}
+      <h3 className="howhead">How it works</h3>
+      <HowItWorks />
       <p className="note"><button className="linkish" onClick={onSignOut}>Sign out</button></p>
     </div>
   )
