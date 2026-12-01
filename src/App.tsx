@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Board } from './components/Board'
 import { Families } from './components/Families'
+import { HowItWorks } from './components/HowItWorks'
+import { Onboarding } from './components/Onboarding'
 import { Pickup } from './components/Pickup'
 import { PostMeal, type MealDraft } from './components/PostMeal'
 import { SignIn } from './components/SignIn'
@@ -13,13 +15,31 @@ import { useLocalData } from './store'
 import { supabase } from './supabase'
 import type { Session } from '@supabase/supabase-js'
 
-type Tab = 'board' | 'pickup' | 'post' | 'families'
+type Tab = 'board' | 'post' | 'pickup' | 'families' | 'how'
+// Everyday order: see meals, add yours, plan pickups. Family setup happens in onboarding first.
 const TABS: [Tab, string][] = [
   ['board', 'This Sunday'],
-  ['pickup', 'Pickup schedule'],
   ['post', 'Post my meal'],
+  ['pickup', 'Pickup schedule'],
   ['families', 'Families & diets'],
+  ['how', 'How it works'],
 ]
+
+const seenKey = (familyId: string) => `ladle-one:onboarded:${familyId}`
+function hasSeen(familyId: string): boolean {
+  try {
+    return localStorage.getItem(seenKey(familyId)) === '1'
+  } catch {
+    return false
+  }
+}
+function markSeen(familyId: string) {
+  try {
+    localStorage.setItem(seenKey(familyId), '1')
+  } catch {
+    // Private mode: they may see the walkthrough again. That's fine.
+  }
+}
 
 function Header({ api, sub, tab, setTab }: { api?: DataApi; sub: string; tab?: Tab; setTab?: (t: Tab) => void }) {
   const me = api?.state.families.find((f) => f.id === api.state.meFamilyId)
@@ -75,11 +95,15 @@ function Main({ api }: { api: DataApi }) {
     return () => clearTimeout(t)
   }, [toast])
 
-  // New families land on their family editor first.
-  useEffect(() => {
-    if (api.mode === 'shared' && me && !me.members.length) setTab('families')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api.mode, me?.id])
+  // First sign-in (or a family with no one added yet) gets the walkthrough.
+  const [onboarding, setOnboarding] = useState(
+    () => api.mode === 'shared' && !!me && (!me.members.length || !hasSeen(me.id)),
+  )
+  const finishOnboarding = () => {
+    if (me) markSeen(me.id)
+    setOnboarding(false)
+    setTab('board')
+  }
 
   const act = async (fn: () => Promise<void>, ok: string, next?: Tab) => {
     try {
@@ -93,22 +117,33 @@ function Main({ api }: { api: DataApi }) {
 
   return (
     <>
-      <Header api={api} tab={tab} setTab={setTab}
+      <Header api={api} tab={onboarding ? undefined : tab} setTab={setTab}
         sub={`Meals for ${formatSunday(sunday)} · ${api.circleName ? api.circleName + ' · ' : ''}${state.families.length} families`} />
       <main className="pad">
         <div className="wrap">
-          {tab === 'board' && (
+          {onboarding && me && (
+            <Onboarding family={me} circleName={api.circleName} inviteCode={api.inviteCode}
+              onSaveMembers={(m) => api.saveMembers(m)} onDone={finishOnboarding} />
+          )}
+          {!onboarding && tab === 'how' && (
+            <>
+              <h2>How {APP_NAME} works</h2>
+              <p className="lede">Each week, every family cooks once and eats several neighbors' meals.</p>
+              <HowItWorks />
+            </>
+          )}
+          {!onboarding && tab === 'board' && (
             <Board state={state} meals={meals} onPost={() => setTab('post')}
               onClaim={(id) => act(() => api.claim(id), `Claimed. Pickup at ${formatTime(meals.find((m) => m.id === id)?.pickupTime ?? '17:00')}`)}
               onRelease={(id) => act(() => api.release(id), 'Share released')} />
           )}
-          {tab === 'pickup' && <Pickup state={state} meals={meals} sunday={sunday} />}
-          {tab === 'post' && (
+          {!onboarding && tab === 'pickup' && <Pickup state={state} meals={meals} sunday={sunday} />}
+          {!onboarding && tab === 'post' && (
             <PostMeal key={state.meFamilyId + (mine?.id ?? '')} sunday={sunday} existing={mine} familyCount={state.families.length}
               onSave={(d: MealDraft) => act(() => api.saveMeal(sunday, d), 'Posted to the rail', 'board')}
               onDelete={() => act(() => api.deleteMeal(sunday), 'Meal taken down', 'board')} />
           )}
-          {tab === 'families' && (
+          {!onboarding && tab === 'families' && (
             <Families families={state.families} meFamilyId={state.meFamilyId} inviteCode={api.inviteCode}
               onSaveMembers={async (m) => { await api.saveMembers(m); setToast('Family saved') }} />
           )}

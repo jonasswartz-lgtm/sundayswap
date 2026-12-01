@@ -59,6 +59,7 @@ export function Setup({ onDone, onSignOut }: { onDone: () => void; onSignOut: ()
   return (
     <div className="gate">
       <h2>Join your neighbors</h2>
+      <p className="lede">A group is the few families who swap meals each Sunday. If a neighbor already started one, ask them for the invite code.</p>
       <div className="seg" role="tablist">
         <button role="tab" aria-selected={mode === 'join'} onClick={() => setMode('join')}>I have an invite code</button>
         <button role="tab" aria-selected={mode === 'start'} onClick={() => setMode('start')}>Start a new group</button>

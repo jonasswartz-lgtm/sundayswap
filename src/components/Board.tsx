@@ -17,7 +17,7 @@ export function Board({ state, meals, onClaim, onRelease, onPost }: Props) {
   if (!meals.length) {
     return (
       <div className="empty">
-        No meals posted for this Sunday yet.{' '}
+        <p>No meals posted for this Sunday yet. Post yours to start the week.</p>
         <button className="btn" onClick={onPost}>Post my meal</button>
       </div>
     )

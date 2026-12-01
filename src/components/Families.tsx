@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { DIET_LABELS, RESTRICTIONS, RESTRICTION_LABELS, type Diet, type Family, type Member, type Restriction } from '../types'
+import { DIET_LABELS, RESTRICTION_LABELS, type Family, type Member } from '../types'
+import { MemberEditor } from './MemberEditor'
 
 interface Props {
   families: Family[]
@@ -9,67 +10,24 @@ interface Props {
 }
 
 export function Families({ families, meFamilyId, inviteCode, onSaveMembers }: Props) {
-  const mine = families.find((f) => f.id === meFamilyId)
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState<Member[]>([])
-  const [err, setErr] = useState('')
-
-  const edit = () => {
-    setDraft(mine?.members.length ? structuredClone(mine.members) : [{ name: '', diet: 'omni', restrictions: [] }])
-    setErr('')
-    setEditing(true)
-  }
-  const save = async () => {
-    const clean = draft.map((m) => ({ ...m, name: m.name.trim() })).filter((m) => m.name)
-    try {
-      await onSaveMembers(clean)
-      setEditing(false)
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Could not save')
-    }
-  }
-  const toggleR = (i: number, r: Restriction) =>
-    setDraft((d) => d.map((m, j) => (j === i ? { ...m, restrictions: m.restrictions.includes(r) ? m.restrictions.filter((x) => x !== r) : [...m.restrictions, r] } : m)))
-  const set = (i: number, patch: Partial<Member>) => setDraft((d) => d.map((m, j) => (j === i ? { ...m, ...patch } : m)))
+  // Your family first.
+  const ordered = [...families].sort((a, b) => Number(b.id === meFamilyId) - Number(a.id === meFamilyId))
 
   return (
     <>
-      <h2>Who's in</h2>
+      <h2>Families in your group</h2>
       <p className="lede">
-        Meal cards check everyone's diet and allergies against the meal's tags.
-        {inviteCode && <> Invite neighbors with code <b className="code">{inviteCode}</b>.</>}
+        Meal cards check each person's diet and allergies against the meal.
+        {inviteCode && <> To add a neighbor, share invite code <b className="code">{inviteCode}</b>.</>}
       </p>
       <div className="fam">
-        {families.map((f) => (
+        {ordered.map((f) => (
           <article className="ticket plain" key={f.id}>
-            <h3>{f.name}</h3>
+            <h3>{f.name}{f.id === meFamilyId && <span className="you"> (you)</span>}</h3>
             {f.id === meFamilyId && editing ? (
-              <div className="editor">
-                {draft.map((m, i) => (
-                  <div className="person" key={i}>
-                    <div className="erow">
-                      <input aria-label="Name" value={m.name} maxLength={60} placeholder="Name" onChange={(e) => set(i, { name: e.target.value })} />
-                      <select aria-label={`${m.name || 'Person'}'s diet`} value={m.diet} onChange={(e) => set(i, { diet: e.target.value as Diet })}>
-                        {(Object.keys(DIET_LABELS) as Diet[]).map((d) => <option key={d} value={d}>{DIET_LABELS[d]}</option>)}
-                      </select>
-                      <button className="btn ghost small" aria-label={`Remove ${m.name || 'person'}`} onClick={() => setDraft((d) => d.filter((_, j) => j !== i))}>✕</button>
-                    </div>
-                    <div className="chips" role="group" aria-label={`${m.name || 'Person'}'s allergies`}>
-                      {RESTRICTIONS.map((r) => (
-                        <button key={r} type="button" className="chip" aria-pressed={m.restrictions.includes(r)} onClick={() => toggleR(i, r)}>
-                          {RESTRICTION_LABELS[r]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                <button className="btn ghost small" onClick={() => setDraft((d) => [...d, { name: '', diet: 'omni', restrictions: [] }])}>Add person</button>
-                {err && <p className="error" role="alert">{err}</p>}
-                <div className="row start">
-                  <button className="btn" onClick={save}>Save</button>
-                  <button className="btn ghost" onClick={() => setEditing(false)}>Cancel</button>
-                </div>
-              </div>
+              <MemberEditor initial={f.members} saveLabel="Save" onCancel={() => setEditing(false)}
+                onSave={async (m) => { await onSaveMembers(m); setEditing(false) }} />
             ) : (
               <>
                 <div>
@@ -83,7 +41,7 @@ export function Families({ families, meFamilyId, inviteCode, onSaveMembers }: Pr
                     </div>
                   )) : <p className="desc">No one added yet.</p>}
                 </div>
-                {f.id === meFamilyId && <div className="row start"><button className="btn ghost small" onClick={edit}>Edit my family</button></div>}
+                {f.id === meFamilyId && <div className="row start"><button className="btn ghost small" onClick={() => setEditing(true)}>Edit my family</button></div>}
               </>
             )}
           </article>
